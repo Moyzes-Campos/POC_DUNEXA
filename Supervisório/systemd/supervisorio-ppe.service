@@ -1,0 +1,15 @@
+[Unit]
+Description=Supervisorio PPE
+After=network.target
+
+[Service]
+Type=simple
+User=nvidia
+WorkingDirectory=/opt/ppe/Supervisorio
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/ppe/.venv/bin/python /opt/ppe/Supervisorio/run_supervisorio.py --host 0.0.0.0 --port 8080 --camera 0 --model /opt/ppe/models/yolo11n-pose.pt
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
