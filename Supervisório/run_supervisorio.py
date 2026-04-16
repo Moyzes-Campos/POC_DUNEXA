@@ -21,6 +21,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", default=None, help="Arquivo .pt do modelo. Se omitido, tenta os padr\u00f5es do projeto.")
     parser.add_argument("--title", default="dunexa - supervis\u00f3rio PPE", help="T\u00edtulo exibido no dashboard.")
     parser.add_argument("--quality", type=int, default=85, help="Qualidade JPEG do stream entre 10 e 100.")
+    parser.add_argument("--disable-face-recognition", action="store_true", help="Desativa reconhecimento facial.")
+    parser.add_argument("--faces-dir", default=None, help="Diret\u00f3rio da galeria facial (uma pasta por pessoa).")
+    parser.add_argument("--face-threshold", type=float, default=0.363, help="Threshold de similaridade facial por cosseno.")
+    parser.add_argument("--face-score", type=float, default=0.85, help="Score m\u00ednimo do detector facial.")
+    parser.add_argument("--face-refresh-ms", type=int, default=350, help="Intervalo entre infer\u00eancias faciais em milissegundos.")
     return parser.parse_args()
 
 
@@ -32,6 +37,8 @@ def main() -> None:
         nested_static_dir = static_dir / "static"
         if (nested_static_dir / "index.html").exists():
             static_dir = nested_static_dir
+    face_gallery_dir = Path(args.faces_dir).resolve() if args.faces_dir else root_dir / "faces"
+    face_model_dir = root_dir / "models"
 
     config = SupervisorConfig(
         host=args.host,
@@ -43,6 +50,12 @@ def main() -> None:
         model_path=args.model,
         title=args.title,
         frame_quality=max(10, min(args.quality, 100)),
+        face_recognition_enabled=not args.disable_face_recognition,
+        face_gallery_dir=face_gallery_dir,
+        face_model_dir=face_model_dir,
+        face_match_threshold=args.face_threshold,
+        face_detect_score=args.face_score,
+        face_refresh_interval=max(args.face_refresh_ms, 100) / 1000.0,
         static_dir=static_dir,
         brand_dir=root_dir,
     )

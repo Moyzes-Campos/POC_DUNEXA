@@ -1,0 +1,16 @@
+[Unit]
+Description=Supervisorio PPE para Jetson
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nvidia
+WorkingDirectory=/opt/supervisorio_jetson
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/supervisorio_jetson/.venv/bin/python /opt/supervisorio_jetson/run_supervisorio.py --host 0.0.0.0 --port 8080 --camera-source 0 --camera-backend auto
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

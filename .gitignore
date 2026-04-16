@@ -3,3 +3,9 @@ cronograma
 *.pdf
 __pycache__
 *.pt
+*.onnx
+Supervisório/faces/*
+!Supervisório/faces/README.md
+supervisorio_jetson/faces/*
+!supervisorio_jetson/faces/README.md
+supervisorio_jetson/models/*.onnx

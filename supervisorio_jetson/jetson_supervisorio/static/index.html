@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DUNEXA - SUPERVIS&Oacute;RIO PPE</title>
+    <link rel="stylesheet" href="/assets/dashboard.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark-wrap" aria-hidden="true">
+            <img class="brand-mark" src="/assets/dunexa-mark.png" alt="" />
+          </div>
+          <div class="brand-divider" aria-hidden="true"></div>
+          <h1 id="page-title">DUNEXA - SUPERVIS&Oacute;RIO PPE</h1>
+        </div>
+
+        <div class="signal-block">
+          <span class="signal-label">ESTADO</span>
+          <strong id="service-state" class="signal-pill is-booting">INICIALIZANDO</strong>
+        </div>
+      </header>
+
+      <section class="main-grid">
+        <article class="stream-panel panel">
+          <div class="panel-head">
+            <div class="panel-label">FLUXO AO VIVO</div>
+            <div id="stream-status" class="stream-status">AGUARDANDO C&Acirc;MERA</div>
+          </div>
+
+          <div class="stream-frame">
+            <div class="stream-inner-frame">
+              <img id="stream" src="/stream.mjpg" alt="Fluxo ao vivo da c&acirc;mera" />
+            </div>
+          </div>
+        </article>
+
+        <aside class="ppe-panel panel" id="ppe-panel" data-state="standby">
+          <div class="ppe-head">
+            <div class="panel-label">LEITURA DE EPI</div>
+            <div id="ppe-summary" class="ppe-summary">AGUARDANDO ESTADO DA DETEC&Ccedil;&Atilde;O</div>
+          </div>
+
+          <div class="ppe-layout">
+            <section class="worker-stage">
+              <div class="worker-visual">
+                <img src="/assets/worker-transparent.png" alt="Figura de refer&ecirc;ncia para leitura de EPI" />
+                <div class="worker-overlay" data-overlay-mode="calibration">
+                  <span class="part part-capacete" data-ppe-shape="capacete" data-label="CAPACETE"></span>
+                  <span class="part part-oculos" data-ppe-shape="oculos" data-label="OCULOS"></span>
+                  <span class="part part-colete" data-ppe-shape="colete" data-label="COLETE"></span>
+                  <span class="part part-uniforme" data-ppe-shape="uniforme" data-label="UNIFORME"></span>
+                  <span class="part part-luva-left" data-ppe-shape="luva" data-label="LUVA E"></span>
+                  <span class="part part-luva-right" data-ppe-shape="luva" data-label="LUVA D"></span>
+                  <span class="part part-botas-left" data-ppe-shape="botas" data-label="BOTA E"></span>
+                  <span class="part part-botas-right" data-ppe-shape="botas" data-label="BOTA D"></span>
+                  <div class="worker-callouts" aria-hidden="true">
+                    <span class="worker-callout worker-callout-capacete" data-ppe-label-for="capacete">CAPACETE</span>
+                    <span class="worker-callout worker-callout-oculos" data-ppe-label-for="oculos">OCULOS</span>
+                    <span class="worker-callout worker-callout-colete" data-ppe-label-for="colete">COLETE</span>
+                    <span class="worker-callout worker-callout-luva" data-ppe-label-for="luva">LUVA</span>
+                    <span class="worker-callout worker-callout-uniforme" data-ppe-label-for="uniforme">UNIFORME</span>
+                    <span class="worker-callout worker-callout-botas" data-ppe-label-for="botas">BOTAS</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="ppe-cards">
+              <article class="ppe-card" data-ppe-item="capacete" data-tone="green">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M13 33c0-11 8-20 19-22h2c11 2 19 11 19 22v7H13z"></path>
+                    <path d="M10 39h44v6c0 4-3 7-7 7H17c-4 0-7-3-7-7z"></path>
+                    <path d="M24 24v9"></path>
+                    <path d="M40 24v9"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">CAPACETE</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+
+              <article class="ppe-card" data-ppe-item="oculos" data-tone="green">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="10" y="24" width="18" height="12" rx="6"></rect>
+                    <rect x="36" y="24" width="18" height="12" rx="6"></rect>
+                    <path d="M28 30h8"></path>
+                    <path d="M8 28l4 2"></path>
+                    <path d="M56 28l-4 2"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">&Oacute;CULOS</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+
+              <article class="ppe-card" data-ppe-item="colete" data-tone="amber">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M18 10h10l4 10-8 34H10l8-26z"></path>
+                    <path d="M46 10H36l-4 10 8 34h14L46 28z"></path>
+                    <path d="M24 36h16"></path>
+                    <path d="M22 44h20"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">COLETE</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+
+              <article class="ppe-card" data-ppe-item="luva" data-tone="amber">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M21 13c3 0 5 2 5 5v12h2V14c0-3 2-5 5-5s5 2 5 5v16h2V18c0-3 2-5 5-5s5 2 5 5v18c0 10-8 18-18 18H28c-9 0-17-8-17-18V20c0-3 2-5 5-5s5 2 5 5v10h2V18c0-3 2-5 5-5z"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">LUVA</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+
+              <article class="ppe-card" data-ppe-item="botas" data-tone="sand">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M18 10h14v18l10 4c4 2 7 6 7 10v8H14v-8c0-6 4-11 10-12l4-1V10z"></path>
+                    <path d="M14 44h35"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">BOTAS</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+
+              <article class="ppe-card" data-ppe-item="uniforme" data-tone="sand">
+                <div class="ppe-icon">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M20 12h24l8 10-7 8-5-6v28H24V24l-5 6-7-8z"></path>
+                    <path d="M32 16v36"></path>
+                  </svg>
+                </div>
+                <div class="ppe-copy">
+                  <span class="ppe-name">UNIFORME</span>
+                  <strong class="ppe-state">EM AN&Aacute;LISE</strong>
+                </div>
+              </article>
+            </section>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/assets/dashboard.js"></script>
+  </body>
+</html>

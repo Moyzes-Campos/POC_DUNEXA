@@ -50,6 +50,32 @@ http://127.0.0.1:8080
 - `--conf 0.4` ajusta a confianca minima.
 - `--imgsz 640` ajusta o tamanho de inferencia.
 - `--quality 75` reduz o peso do stream MJPEG.
+- `--faces-dir .\Supervisório\faces` define a galeria facial.
+- `--face-threshold 0.363` ajusta o limiar de reconhecimento facial.
+- `--disable-face-recognition` desliga o reconhecimento facial.
+
+## Reconhecimento facial
+
+O supervis\u00f3rio agora suporta reconhecimento facial com os modelos oficiais `YuNet` e `SFace` do OpenCV Zoo.
+
+Como preparar:
+
+1. Coloque imagens faciais em `Supervisório/faces`, uma pasta por pessoa.
+2. Inicie o supervis\u00f3rio normalmente.
+3. Na primeira execucao, os modelos `.onnx` serao baixados para `Supervisório/models`.
+
+Exemplo de galeria:
+
+```text
+Supervisório/faces/
+  Moyzes/
+    01.jpg
+    02.jpg
+  Fulano/
+    01.png
+```
+
+O stream passa a desenhar o box do rosto e o nome reconhecido diretamente na imagem. O backend tambem expoe `face_display` e `face_matches` em `/api/status`.
 
 ## Migracao para Jetson
 

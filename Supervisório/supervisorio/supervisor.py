@@ -14,6 +14,7 @@ import unicodedata
 import cv2
 
 from .config import SupervisorConfig
+from .face_recognition import FaceRecognitionEngine
 
 
 def _normalize_label(value: str) -> str:
@@ -78,12 +79,20 @@ class DashboardState:
     last_frame_at: float = 0.0
     detected_ppe_items: tuple[str, ...] = field(default_factory=tuple)
     supported_ppe_items: tuple[str, ...] = field(default_factory=tuple)
+    detected_face_count: int = 0
+    recognized_identities: tuple[str, ...] = field(default_factory=tuple)
+    face_recognition_enabled: bool = False
+    face_recognition_available: bool = False
+    face_gallery_count: int = 0
+    face_message: str = ""
 
 
 class VisionSupervisor:
     def __init__(self, config: SupervisorConfig) -> None:
         self.config = config
         self._state = DashboardState(started_at=time.time())
+        self._state.face_recognition_enabled = config.face_recognition_enabled
+        self._state.face_message = "Reconhecimento facial aguardando inicializacao"
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
@@ -97,6 +106,7 @@ class VisionSupervisor:
         self._next_model_retry_at = 0.0
         self._yolo_class: Any | None = None
         self._yolo_import_error = ""
+        self._face_engine = FaceRecognitionEngine(config)
         self._log_event("Servi\u00e7o inicializado")
 
     def start(self) -> None:
@@ -124,6 +134,7 @@ class VisionSupervisor:
             state = DashboardState(**asdict(self._state))
         uptime_seconds = max(time.time() - state.started_at, 0.0)
         ppe_payload = self._build_ppe_payload(state)
+        face_payload = self._build_face_payload(state)
         return {
             "title": self.config.title,
             "service_state": state.service_state,
@@ -149,6 +160,8 @@ class VisionSupervisor:
             "imgsz": self.config.imgsz,
             "ppe_display": ppe_payload["display"],
             "ppe_items": ppe_payload["items"],
+            "face_display": face_payload["display"],
+            "face_matches": face_payload["matches"],
         }
 
     def health_status(self) -> tuple[int, dict[str, str]]:
@@ -183,6 +196,8 @@ class VisionSupervisor:
             inference_online = False
             detected_ppe_items: tuple[str, ...] = ()
             supported_ppe_items: tuple[str, ...] = ()
+            face_runtime = self._face_engine.snapshot()
+            face_matches = face_runtime.matches
 
             if self._model is not None:
                 try:
@@ -213,6 +228,12 @@ class VisionSupervisor:
                     "Aguardando modelo ou tentando reconectar",
                     (25, 70, 220),
                 )
+
+            if face_runtime.enabled:
+                face_matches = self._face_engine.process(frame)
+                if face_matches:
+                    self._face_engine.draw_matches(annotated_frame, face_matches)
+                face_runtime = self._face_engine.snapshot()
 
             current_time = time.perf_counter()
             fps = 1.0 / max(current_time - prev_time, 1e-6)
@@ -247,6 +268,14 @@ class VisionSupervisor:
                 self._state.last_frame_at = time.time()
                 self._state.detected_ppe_items = detected_ppe_items
                 self._state.supported_ppe_items = supported_ppe_items
+                self._state.detected_face_count = len(face_matches)
+                self._state.recognized_identities = tuple(
+                    sorted({match.label for match in face_matches if match.known})
+                )
+                self._state.face_recognition_enabled = face_runtime.enabled
+                self._state.face_recognition_available = face_runtime.available
+                self._state.face_gallery_count = face_runtime.gallery_count
+                self._state.face_message = face_runtime.message
 
             self._track_transitions(camera_online=True, inference_online=inference_online, pose_count=pose_count)
 
@@ -510,6 +539,44 @@ class VisionSupervisor:
                 "message": display_message,
             },
             "items": items,
+        }
+
+    def _build_face_payload(self, state: DashboardState) -> dict[str, Any]:
+        if not state.face_recognition_enabled:
+            display_state = "disabled"
+            display_message = "Reconhecimento facial desativado"
+        elif not state.face_recognition_available:
+            display_state = "offline"
+            display_message = state.face_message or "Reconhecimento facial indisponivel"
+        elif state.face_gallery_count <= 0:
+            display_state = "analysis"
+            display_message = "Galeria facial vazia"
+        elif state.detected_face_count <= 0:
+            display_state = "standby"
+            display_message = "Nenhum rosto em cena"
+        elif state.recognized_identities:
+            display_state = "ok"
+            display_message = self._format_item_summary("Reconhecido", list(state.recognized_identities))
+        else:
+            display_state = "attention"
+            display_message = "Rosto desconhecido"
+
+        matches = [
+            {
+                "label": identity,
+                "state": "ok",
+            }
+            for identity in state.recognized_identities
+        ]
+
+        return {
+            "display": {
+                "state": display_state,
+                "message": display_message,
+                "gallery_count": state.face_gallery_count,
+                "detected_faces": state.detected_face_count,
+            },
+            "matches": matches,
         }
 
     def _decorate_frame(self, frame: Any, *, fps: float, pose_count: int, inference_ms: float) -> None:

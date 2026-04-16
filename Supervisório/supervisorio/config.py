@@ -22,6 +22,13 @@ class SupervisorConfig:
     model_path: str | None = None
     title: str = "dunexa - supervis\u00f3rio PPE"
     frame_quality: int = 85
+    face_recognition_enabled: bool = True
+    face_gallery_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent.parent / "faces")
+    face_model_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent.parent / "models")
+    face_match_threshold: float = 0.363
+    face_detect_score: float = 0.85
+    face_refresh_interval: float = 0.35
+    face_unknown_label: str = "Desconhecido"
     static_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent / "static")
     brand_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent.parent)
 
